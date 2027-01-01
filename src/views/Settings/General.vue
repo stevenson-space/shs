@@ -1,6 +1,10 @@
 <template>
   <settings-section title="General">
     <div class="dropdown-row">
+      <span class="title">Timer Style:</span>
+      <dropdown class="dropdown-select" :options="['Card', 'Circle']" :modelValue="selectedTimerStyle" @update:modelValue="updateTimerStyle" />
+    </div>
+    <div class="dropdown-row">
       <span class="title">Show PWC Schedule:</span>
       <dropdown class="dropdown-select" :options="['Yes', 'No']" :modelValue="this.showPWCSchedule ? 0 : 1" @update:modelValue="updatePWCState" />
     </div>
@@ -27,7 +31,7 @@ import { mapState, mapActions } from 'pinia';
 import { defineComponent } from 'vue';
 import Dropdown from '@/components/Dropdown.vue';
 import { MapStateToComputed, Schedule, ScheduleCollection } from '@/utils/types';
-import useUserSettingsStore from '@/stores/user-settings';
+import useUserSettingsStore, { timerStyles, type TimerStyle } from '@/stores/user-settings';
 import useScheduleStore from '@/stores/schedules';
 import SettingsSection from './SettingsSection.vue';
 
@@ -39,6 +43,7 @@ type ScheduleStoreTypes = {
 type UserSettingStoreTypes = {
   grade: string;
   showPWCSchedule: boolean;
+  timerStyle: TimerStyle;
 }
 
 type GradeLevels = 'None'| 'Freshman' |'Sophomore'| 'Junior'| 'Senior';
@@ -52,7 +57,7 @@ export default defineComponent({
   },
   computed: {
     ...(mapState(useScheduleStore, ['defaultScheduleMode', 'schedules']) as MapStateToComputed<ScheduleStoreTypes>),
-    ...(mapState(useUserSettingsStore, ['grade', 'showPWCSchedule']) as MapStateToComputed<UserSettingStoreTypes>),
+    ...(mapState(useUserSettingsStore, ['grade', 'showPWCSchedule', 'timerStyle']) as MapStateToComputed<UserSettingStoreTypes>),
 
     allModes(): string[] {
       return this.schedules.reduce((arr: string[], schedule: ScheduleCollection) => {
@@ -66,6 +71,9 @@ export default defineComponent({
       const mode = (this.allModes as string[]).indexOf(this.defaultScheduleMode);
       return mode === -1 ? 0 : mode;
     },
+    selectedTimerStyle(): number {
+      return timerStyles.indexOf(this.timerStyle);
+    },
     selectedGrade(): void {
       const grade = this.grades.indexOf(this.grade);
       return grade === -1 ? 0 : grade;
@@ -73,13 +81,16 @@ export default defineComponent({
   },
   methods: {
     ...mapActions(useScheduleStore, ['setDefaultScheduleMode']),
-    ...mapActions(useUserSettingsStore, ['setGrade', 'setShowPWCSchedule']),
+    ...mapActions(useUserSettingsStore, ['setGrade', 'setShowPWCSchedule', 'setTimerStyle']),
 
     updateDefaultScheduleMode(scheduleIndex: number):void {
       this.setDefaultScheduleMode(this.allModes[scheduleIndex]);
     },
     updateGrade(gradeIndex: number): void {
       this.setGrade(this.grades[gradeIndex]);
+    },
+    updateTimerStyle(styleIndex: number): void {
+      this.setTimerStyle(timerStyles[styleIndex]);
     },
     updatePWCState(stateIndex: number): void {
       this.setShowPWCSchedule(stateIndex === 0);

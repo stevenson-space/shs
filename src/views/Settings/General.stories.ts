@@ -15,6 +15,7 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await expect(canvas.getByText('General')).toBeInTheDocument()
+    await expect(canvas.getByText(/Timer Style:/i)).toBeInTheDocument()
     await expect(canvas.getByText(/Show PWC Schedule:/i)).toBeInTheDocument()
     await expect(canvas.getByText(/Default Schedule Mode:/i)).toBeInTheDocument()
     await expect(canvas.getByText(/Grade:/i)).toBeInTheDocument()
