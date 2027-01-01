@@ -1,5 +1,5 @@
 import Bell from '@/utils/bell';
-import { formatDate } from '@/utils/util';
+import { dateToSeconds, formatDate } from '@/utils/util';
 
 export function intoCountdownString(secondsLeft: number): string {
   if (secondsLeft < 0) {
@@ -25,6 +25,29 @@ export function intoCountdownString(secondsLeft: number): string {
   const ss = `${seconds < 10 ? '0' : ''}${seconds}`;
 
   return `${h}${mm}${ss}`;
+}
+
+// Shorter countdown for the browser tab: '11h' for 10+ hours, '3:05' (h:mm) for 2 to 10 hours
+function intoTitleCountdownString(secondsLeft: number): string {
+  const hours = Math.floor(secondsLeft / 60 / 60);
+  if (hours >= 10) {
+    return `${hours}h`;
+  }
+  if (hours > 1) {
+    const minutes = Math.floor(secondsLeft / 60) % 60;
+    return `${hours}:${minutes.toString().padStart(2, '0')}`;
+  }
+  return intoCountdownString(secondsLeft);
+}
+
+// Returns the browser tab title, which only includes a countdown during the school day
+export function pageTitle(bell: Bell, date: Date): string {
+  const siteName = 'stevenson.space';
+  if (!bell.inSchool) {
+    return siteName;
+  }
+  const secondsLeft = bell.getSecondsUntilNextTarget() - dateToSeconds(date);
+  return `${intoTitleCountdownString(secondsLeft)} - ${siteName}`;
 }
 
 // Returns when school resumes

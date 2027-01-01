@@ -11,23 +11,19 @@ import { fallbackStyling } from '@/utils/themes.ts';
 import useScheduleStore from '@/stores/schedules';
 import useClockStore from '@/stores/clock';
 import useUserSettingsStore from '@/stores/user-settings';
-import { dateToSeconds } from '@/utils/util';
-import { intoCountdownString } from '@/utils/countdown';
+import { pageTitle } from '@/utils/countdown';
 
 export default {
   computed: {
     ...mapState(useThemeStore, ['styling', 'color']),
-    ...mapState(useClockStore, ['date', 'bell']),
-    endTime() {
-      return this.bell.getSecondsUntilNextTarget();
-    },
-    totalSecondsLeft() {
-      return this.endTime - dateToSeconds(this.date);
+    ...mapState(useClockStore, ['date', 'bell', 'clockMode']),
+    title() {
+      return pageTitle(this.bell, this.date);
     },
   },
   methods: {
     ...mapActions(useScheduleStore, ['initializeSchedule']),
-    ...mapActions(useClockStore, ['pageLoaded']),
+    ...mapActions(useClockStore, ['pageLoaded', 'startClock']),
     ...mapActions(useThemeStore, ['initializeTheme']),
     ...mapActions(useUserSettingsStore, ['initializeGrade', 'initializeShowPWCSchedule']),
     applyThemeVars(styling) {
@@ -50,19 +46,11 @@ export default {
 
       document.body.style.background = s.background || fallback.background;
     },
-    titleCountdown(secondsLeft) {
-      if (secondsLeft >= 0 && secondsLeft <= 60 * 60 * 24) {
-        const hours = Math.floor(secondsLeft / 60 / 60);
-        if (hours >= 10) {
-          return `${hours}h`;
-        }
-        if (hours > 1) {
-          const minutes = Math.floor(secondsLeft / 60) % 60;
-          const mm = `${minutes < 10 ? '0' : ''}${minutes}`;
-          return `${hours}:${mm}`;
-        }
+    refreshClock() {
+      // browsers throttle or pause timers in background tabs and during sleep, so catch up right away
+      if (document.visibilityState === 'visible' && this.clockMode === 'current') {
+        this.startClock();
       }
-      return intoCountdownString(secondsLeft);
     },
   },
   watch: {
@@ -72,9 +60,9 @@ export default {
       },
       deep: true,
     },
-    totalSecondsLeft: {
-      handler(secondsLeft) {
-        document.title = `${this.titleCountdown(secondsLeft)} - stevenson.space`;
+    title: {
+      handler(title) {
+        document.title = title;
       },
       immediate: true,
     },
@@ -92,6 +80,10 @@ export default {
     this.initializeShowPWCSchedule();
     this.pageLoaded(this.$route);
     this.applyThemeVars(this.styling);
+    document.addEventListener('visibilitychange', this.refreshClock);
+  },
+  beforeUnmount() {
+    document.removeEventListener('visibilitychange', this.refreshClock);
   },
 };
 </script>
