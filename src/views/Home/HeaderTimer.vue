@@ -42,8 +42,12 @@
         aria-valuemax="100"
         :aria-valuenow="Math.round(progress * 100)"
       >
-        <div class="fill" :style="{ width: `${progress * 100}%` }" />
-        <img :src="patriot" class="logo" alt="" :style="{ left: `${progress * 100}%` }">
+        <div class="fill-clip">
+          <div class="fill" :style="{ transform: `translateX(${progress * 100}%)` }" />
+        </div>
+        <div class="logo-slider" :style="{ transform: `translateX(${progress * 100}%)` }">
+          <img :src="patriot" class="logo" alt="">
+        </div>
       </div>
       <span>{{ periodTimes[1] }}</span>
     </div>
@@ -182,16 +186,30 @@ const periodTimes = computed(() => range.split(' – '));
       background-color: var(--accent)
       opacity: .2
 
-  .fill
-    position: relative
+  .fill-clip
+    position: absolute
+    inset: 0
+    border-radius: inherit
+    overflow: hidden
+
+  .fill, .logo-slider
+    position: absolute
+    top: 0
+    right: 100%
+    width: 100%
     height: 100%
-    border-radius: 100px
+    transition: transform 1s linear
+    will-change: transform
+
+  .fill
     background-color: var(--accent)
 
   .logo
     position: absolute
     top: 50%
+    left: 100%
     height: 2.1em
+    max-width: none
     transform: translate(-50%, -50%)
 
   .schedule
