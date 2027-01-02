@@ -1,5 +1,10 @@
 <template>
-  <div class="timer" :class="{ 'full-screen': fullScreenMode }">
+  <div v-if="minimal" class="minimal">
+    <div class="time" :class="{ long: !live }">{{ live ? countdown : range || scheduleType }}</div>
+    <div v-if="live || range" class="detail">{{ live ? (inSchool ? period : nextDay) : scheduleType }}</div>
+  </div>
+
+  <div v-else class="timer" :class="{ 'full-screen': fullScreenMode }">
     <div class="day">
       <button type="button" class="arrow" aria-label="Previous day" @click="$emit('previous')">
         <font-awesome-icon :icon="faChevronLeft" fixed-width />
@@ -64,7 +69,7 @@ import patriot from '@/assets/patriots/patriot.png';
 import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 
 const {
-  date, live, inSchool, countdown, range, period, progress, nextDay, scheduleType, fullScreenMode = false,
+  date, live, inSchool, countdown, range, period, progress, nextDay, scheduleType, fullScreenMode = false, minimal = false,
 } = defineProps<{
   date: string;
   live: boolean;
@@ -76,6 +81,7 @@ const {
   nextDay: string | null;
   scheduleType: string;
   fullScreenMode?: boolean;
+  minimal?: boolean;
 }>();
 
 defineEmits<{ previous: []; next: [] }>();
@@ -85,6 +91,24 @@ const periodTimes = computed(() => range.split(' – '));
 
 <style lang="sass" scoped>
 @import '@/styles/style.sass'
+
+.minimal
+  color: var(--header-accent)
+  text-align: center
+
+  .time
+    font-size: min(38vh, 22vw)
+    font-weight: 700
+    line-height: 1.3
+    letter-spacing: -.02em
+    font-variant-numeric: tabular-nums
+    &.long
+      font-size: min(20vh, 10vw)
+
+  .detail
+    font-size: min(7vh, 6vw)
+    font-weight: 600
+    text-wrap: balance
 
 .timer
   font-size: 16px

@@ -57,3 +57,14 @@ export const BeforeSchool: Story = {
 export const FullScreen: Story = {
   args: { fullScreenMode: true },
 }
+
+export const MinimalFullScreen: Story = {
+  args: { fullScreenMode: true, minimal: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByText('3:47')).toBeInTheDocument()
+    await expect(canvas.getByText('Period 1')).toBeInTheDocument()
+    await expect(canvas.queryByRole('progressbar')).toBeNull()
+    await expect(canvas.queryByText('Standard Schedule')).toBeNull()
+  },
+}

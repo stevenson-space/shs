@@ -20,7 +20,7 @@ export default {
     ...mapActions(useScheduleStore, ['initializeSchedule']),
     ...mapActions(useClockStore, ['pageLoaded']),
     ...mapActions(useThemeStore, ['initializeTheme']),
-    ...mapActions(useUserSettingsStore, ['initializeGrade', 'initializeShowPWCSchedule', 'initializeTimerStyle']),
+    ...mapActions(useUserSettingsStore, ['initializeGrade', 'initializeShowPWCSchedule', 'initializeTimerStyle', 'initializeFullScreenStyle']),
     applyThemeVars(styling) {
       const fallback = fallbackStyling(styling);
       const s = styling || {};
@@ -62,6 +62,7 @@ export default {
     this.initializeGrade();
     this.initializeShowPWCSchedule();
     this.initializeTimerStyle();
+    this.initializeFullScreenStyle();
     this.pageLoaded(this.$route);
     this.applyThemeVars(this.styling);
   },

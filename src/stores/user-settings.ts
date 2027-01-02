@@ -4,10 +4,14 @@ import { ref } from "vue";
 export const timerStyles = ['card', 'circle'] as const;
 export type TimerStyle = typeof timerStyles[number];
 
+export const fullScreenStyles = ['standard', 'minimal'] as const;
+export type FullScreenStyle = typeof fullScreenStyles[number];
+
 export default defineStore("grades", () => {
   const grade = ref('None');
   const showPWCSchedule = ref(true);
   const timerStyle = ref<TimerStyle>('card');
+  const fullScreenStyle = ref<FullScreenStyle>('standard');
 
   function initializeGrade(): void {
     if (localStorage.grade) {
@@ -27,6 +31,12 @@ export default defineStore("grades", () => {
     }
   }
 
+  function initializeFullScreenStyle(): void {
+    if (fullScreenStyles.includes(localStorage.fullScreenStyle)) {
+      setFullScreenStyle(localStorage.fullScreenStyle);
+    }
+  }
+
   function setGrade(value: string): void {
     grade.value = value;
     localStorage.grade = value;
@@ -42,15 +52,23 @@ export default defineStore("grades", () => {
     localStorage.timerStyle = value;
   }
 
+  function setFullScreenStyle(value: FullScreenStyle): void {
+    fullScreenStyle.value = value;
+    localStorage.fullScreenStyle = value;
+  }
+
   return {
     grade,
     showPWCSchedule,
     timerStyle,
+    fullScreenStyle,
     initializeGrade,
     initializeShowPWCSchedule,
     initializeTimerStyle,
+    initializeFullScreenStyle,
     setGrade,
     setShowPWCSchedule,
     setTimerStyle,
+    setFullScreenStyle,
   };
 });

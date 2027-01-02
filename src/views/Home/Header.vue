@@ -3,6 +3,8 @@
     class="header"
     :class="{ 'full-screen': fullScreenMode }"
     :style="colors"
+    @pointermove="showControls"
+    @pointerdown="showControls"
   >
     <template v-if="timerStyle === 'circle'">
       <dropdown
@@ -89,8 +91,15 @@
       />
     </template>
 
-    <div v-else class="card-layout">
+    <div v-else class="card-layout" :class="{ idle: minimal && controlsIdle }">
       <div class="controls">
+        <dropdown
+          v-if="fullScreenMode"
+          class="full-screen-style"
+          :options="['Standard', 'Minimal']"
+          :modelValue="fullScreenStyles.indexOf(fullScreenStyle)"
+          @update:modelValue="setFullScreenStyle(fullScreenStyles[$event])"
+        />
         <dropdown
           v-show="scheduleModes.length > 1"
           :options="scheduleModes"
@@ -153,6 +162,7 @@
           :next-day="schoolResumesString(bell, date)"
           :schedule-type="bell.type"
           :full-screen-mode="fullScreenMode"
+          :minimal="minimal"
           @previous="previousDay"
           @next="nextDay"
         />
@@ -195,7 +205,7 @@ import ParticleSystem from '@/components/ParticleSystem.vue';
 import useClockStore from '@/stores/clock';
 import useScheduleStore from '@/stores/schedules';
 import useThemeStore from '@/stores/themes';
-import useUserSettingsStore from '@/stores/user-settings';
+import useUserSettingsStore, { fullScreenStyles } from '@/stores/user-settings';
 
 import Bell from '@/utils/bell';
 import { dateToSeconds, formatDate, periodToSeconds } from '@/utils/util';
@@ -234,14 +244,19 @@ export default {
       },
       colored: true,
       useVirtualBell: false,
+      controlsIdle: false,
+      fullScreenStyles,
       starryNight,
     };
   },
   computed: {
     // this automatically gets the following properties from the store and adds them as computed properties
     ...mapState(useThemeStore, ['styling', 'theme']),
-    ...mapState(useUserSettingsStore, ['timerStyle']),
+    ...mapState(useUserSettingsStore, ['timerStyle', 'fullScreenStyle']),
     ...mapState(useClockStore, ['clockMode', 'date', 'bell']),
+    minimal() {
+      return this.fullScreenMode && this.timerStyle === 'card' && this.fullScreenStyle === 'minimal';
+    },
     colors() {
       const showColor = this.colored || !this.fullScreenMode;
       const styling = this.styling;
@@ -339,6 +354,9 @@ export default {
         }, 1000);
       }
     },
+    minimal() {
+      this.showControls();
+    },
     colored() {
       localStorage.fullScreenColored = this.colored;
     },
@@ -353,6 +371,7 @@ export default {
     });
   },
   beforeUnmount() {
+    clearTimeout(this.controlsTimeout);
     if (this.unsubscribeImageCache) {
       this.unsubscribeImageCache();
     }
@@ -366,6 +385,7 @@ export default {
       await globalImageResolver.loadAll(paths);
     },
     ...mapActions(useScheduleStore, ['setScheduleMode']),
+    ...mapActions(useUserSettingsStore, ['setFullScreenStyle']),
     formatDateUrl(date) {
       // e.g. "6-11-2018"
       return date
@@ -399,6 +419,15 @@ export default {
         // Otherwise, we just want to replace the URL so that pressing the back button once
         // returns the user to the current date
         $router[mode === 'current' ? 'push' : 'replace'](options);
+      }
+    },
+    showControls() {
+      clearTimeout(this.controlsTimeout);
+      this.controlsIdle = false;
+      if (this.minimal) {
+        this.controlsTimeout = setTimeout(() => {
+          this.controlsIdle = true;
+        }, 3000);
       }
     },
     toggleFullScreen() {
@@ -534,6 +563,12 @@ export default {
       display: flex
       align-items: center
       gap: 4px
+      transition: opacity .3s
+
+    &.idle
+      cursor: none
+      .controls:not(:has(:focus-visible, .dropdown.selected))
+        opacity: 0
 
     .control
       position: relative
