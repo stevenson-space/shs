@@ -16,12 +16,15 @@
 import { computed } from 'vue';
 import useClockStore from '@/stores/clock';
 import Card from '@/components/Card.vue';
-import { libraryStatus } from '@/utils/library-hours';
+import { isSummerBreak, libraryStatus } from '@/utils/library-hours';
 
 const clockStore = useClockStore();
 
 const show = computed(() =>
-  clockStore.clockMode === 'current' && clockStore.bell.isSchoolDay && clockStore.bell.type !== 'Summer');
+  clockStore.clockMode === 'current'
+  && clockStore.bell.isSchoolDay
+  && clockStore.bell.type !== 'Summer'
+  && !isSummerBreak(clockStore.bell.date));
 
 const libraries = computed(() => [
   { name: 'ILC', closes: '18:30' },
@@ -59,6 +62,7 @@ const libraries = computed(() => [
 
 .detail
   font-size: .85em
+  text-wrap: balance
 
 .link
   display: block
