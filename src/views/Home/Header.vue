@@ -3,89 +3,171 @@
     class="header"
     :class="{ 'full-screen': fullScreenMode }"
     :style="colors"
+    @pointermove="showControls"
+    @pointerdown="showControls"
   >
-    <dropdown
-      v-show="scheduleModes.length > 1"
-      class="schedule-select"
-      :options="scheduleModes"
-      :modelValue="scheduleModes.indexOf(bell.mode)"
-      @update:modelValue="setScheduleMode(scheduleModes[$event])"
-    />
+    <template v-if="timerStyle === 'circle'">
+      <dropdown
+        v-show="scheduleModes.length > 1"
+        class="schedule-select"
+        :options="scheduleModes"
+        :modelValue="scheduleModes.indexOf(bell.mode)"
+        @update:modelValue="setScheduleMode(scheduleModes[$event])"
+      />
 
-    <div
-      class="main"
-      :class="{ 'extra-padding': scheduleModes.length > 1, 'winterfest': theme.metadata.name.toLowerCase() == 'into the woods'}"
-    >
-      <video v-if="theme.metadata.name.toLowerCase() === 'stevenson space'" autoplay loop muted playsinline :class="'starry-night' + (fullScreenMode ? ' starry-night-full' : '')">
-        <source
-          :src="starryNight"
-          type="video/mp4"
-        />
-      </video>
-      <div @click="previousDay" class="switch-day">
-        <font-awesome-icon
-          :icon="icons.faChevronLeft"
-          class="arrow-icon"
-        />
-      </div>
+      <div
+        class="main"
+        :class="{ 'extra-padding': scheduleModes.length > 1, 'winterfest': theme.metadata.name.toLowerCase() == 'into the woods'}"
+      >
+        <video v-if="theme.metadata.name.toLowerCase() === 'stevenson space'" autoplay loop muted playsinline :class="'starry-night' + (fullScreenMode ? ' starry-night-full' : '')">
+          <source
+            :src="starryNight"
+            type="video/mp4"
+          />
+        </video>
+        <div @click="previousDay" class="switch-day">
+          <font-awesome-icon
+            :icon="icons.faChevronLeft"
+            class="arrow-icon"
+          />
+        </div>
 
-      <div>
-        <countdown-circle
-          :in-school="bell.inSchool"
-          :countdown="intoCountdownString(this.totalSecondsLeft)"
-          :range="bell.getRange()"
-          :next-day="schoolResumesString(this.bell, this.date)?.replace(',', ',\n') ?? null"
-          :schedule-type="bell.type"
-          :full-screen-mode="fullScreenMode"
-        />
-        <div class="date">
-          {{ formatDate(date) }}
+        <div>
+          <countdown-circle
+            :in-school="bell.inSchool"
+            :countdown="intoCountdownString(this.totalSecondsLeft)"
+            :range="bell.getRange()"
+            :next-day="schoolResumesString(this.bell, this.date)?.replace(',', ',\n') ?? null"
+            :schedule-type="bell.type"
+            :full-screen-mode="fullScreenMode"
+          />
+          <div class="date">
+            {{ formatDate(date) }}
+          </div>
+        </div>
+
+        <div @click="nextDay" class="switch-day">
+          <font-awesome-icon
+            :icon="icons.faChevronRight"
+            class="arrow-icon"
+          />
+        </div>
+
+        <div @click="toggleColor" class="icon remove-color">
+          <font-awesome-icon
+            :icon="colored ? icons.faDropletSlash : icons.faDroplet"
+            fixed-width
+          />
+        </div>
+        <div
+          v-show="clockMode === 'current'"
+          @click="toggleFullScreen"
+          class="icon full-screen-mode"
+        >
+          <font-awesome-icon
+            :icon="fullScreenMode ? icons.faCompress : icons.faExpand"
+            fixed-width
+          />
+        </div>
+        <div
+          v-show="clockMode === 'current'"
+          @click="toggleVirtualBell"
+          class="icon virtual-bell-toggle"
+        >
+          <font-awesome-icon
+            :icon="useVirtualBell ? icons.faVolumeHigh : icons.faVolumeOff"
+            fixed-width
+          />
         </div>
       </div>
 
-      <div @click="nextDay" class="switch-day">
-        <font-awesome-icon
-          :icon="icons.faChevronRight"
-          class="arrow-icon"
+      <header-schedule
+        :in-school="bell.inSchool"
+        :period="bell.getPeriodName()"
+        :range="bell.getRange()"
+        :schedule-type="bell.type"
+        :schedule-modes="scheduleModes"
+        :full-screen-mode="fullScreenMode"
+      />
+    </template>
+
+    <div v-else class="card-layout" :class="{ idle: minimal && controlsIdle }">
+      <div class="controls">
+        <dropdown
+          v-if="fullScreenMode"
+          class="full-screen-style"
+          :options="['Standard', 'Minimal']"
+          :modelValue="fullScreenStyles.indexOf(fullScreenStyle)"
+          @update:modelValue="setFullScreenStyle(fullScreenStyles[$event])"
         />
+        <dropdown
+          v-show="scheduleModes.length > 1"
+          :options="scheduleModes"
+          :modelValue="scheduleModes.indexOf(bell.mode)"
+          @update:modelValue="setScheduleMode(scheduleModes[$event])"
+        />
+        <button
+          v-show="fullScreenMode"
+          type="button"
+          class="control"
+          :aria-label="colored ? 'Turn off header color' : 'Turn on header color'"
+          @click="toggleColor"
+        >
+          <font-awesome-icon
+            :icon="colored ? icons.faDropletSlash : icons.faDroplet"
+            fixed-width
+          />
+        </button>
+        <button
+          v-show="clockMode === 'current'"
+          type="button"
+          class="control"
+          :aria-label="useVirtualBell ? 'Mute bell' : 'Unmute bell'"
+          @click="toggleVirtualBell"
+        >
+          <font-awesome-icon
+            :icon="useVirtualBell ? icons.faVolumeHigh : icons.faVolumeOff"
+            fixed-width
+          />
+        </button>
+        <button
+          v-show="clockMode === 'current' || fullScreenMode"
+          type="button"
+          class="control full-screen-toggle"
+          :aria-label="fullScreenMode ? 'Exit full screen' : 'Full screen'"
+          @click="toggleFullScreen"
+        >
+          <font-awesome-icon
+            :icon="fullScreenMode ? icons.faCompress : icons.faExpand"
+            fixed-width
+          />
+        </button>
       </div>
 
-      <div @click="toggleColor" class="icon remove-color">
-        <font-awesome-icon
-          :icon="colored ? icons.faDropletSlash : icons.faDroplet"
-          fixed-width
-        />
-      </div>
-      <div
-        v-show="clockMode === 'current'"
-        @click="toggleFullScreen"
-        class="icon full-screen-mode"
-      >
-        <font-awesome-icon
-          :icon="fullScreenMode ? icons.faCompress : icons.faExpand"
-          fixed-width
-        />
-      </div>
-      <div
-        v-show="clockMode === 'current'"
-        @click="toggleVirtualBell"
-        class="icon virtual-bell-toggle"
-      >
-        <font-awesome-icon
-          :icon="useVirtualBell ? icons.faVolumeHigh : icons.faVolumeOff"
-          fixed-width
+      <div class="card-area">
+        <video v-if="theme.metadata.name.toLowerCase() === 'stevenson space'" autoplay loop muted playsinline :class="'starry-night' + (fullScreenMode ? ' starry-night-full' : '')">
+          <source
+            :src="starryNight"
+            type="video/mp4"
+          />
+        </video>
+        <header-timer
+          :date="formatDate(date)"
+          :live="clockMode === 'current'"
+          :in-school="bell.inSchool"
+          :countdown="intoCountdownString(totalSecondsLeft)"
+          :range="bell.getRange()"
+          :period="bell.getPeriodName()"
+          :progress="periodProgress"
+          :next-day="schoolResumesString(bell, date)"
+          :schedule-type="bell.type"
+          :full-screen-mode="fullScreenMode"
+          :minimal="minimal"
+          @previous="previousDay"
+          @next="nextDay"
         />
       </div>
     </div>
-
-    <header-schedule
-      :in-school="bell.inSchool"
-      :period="bell.getPeriodName()"
-      :range="bell.getRange()"
-      :schedule-type="bell.type"
-      :schedule-modes="scheduleModes"
-      :full-screen-mode="fullScreenMode"
-    />
 
     <announcements :full-screen-mode="fullScreenMode" />
     <particle-system
@@ -123,11 +205,13 @@ import ParticleSystem from '@/components/ParticleSystem.vue';
 import useClockStore from '@/stores/clock';
 import useScheduleStore from '@/stores/schedules';
 import useThemeStore from '@/stores/themes';
+import useUserSettingsStore, { fullScreenStyles } from '@/stores/user-settings';
 
 import Bell from '@/utils/bell';
-import { dateToSeconds, formatDate } from '@/utils/util';
+import { dateToSeconds, formatDate, periodToSeconds } from '@/utils/util';
 import CountdownCircle from './CountdownCircle.vue';
 import HeaderSchedule from './HeaderSchedule.vue';
+import HeaderTimer from './HeaderTimer.vue';
 import Announcements from './Announcements.vue';
 import { intoCountdownString, schoolResumesString } from '@/utils/countdown';
 
@@ -137,6 +221,7 @@ export default {
   components: {
     CountdownCircle,
     HeaderSchedule,
+    HeaderTimer,
     Dropdown,
     Announcements,
     ParticleSystem,
@@ -159,13 +244,19 @@ export default {
       },
       colored: true,
       useVirtualBell: false,
+      controlsIdle: false,
+      fullScreenStyles,
       starryNight,
     };
   },
   computed: {
     // this automatically gets the following properties from the store and adds them as computed properties
     ...mapState(useThemeStore, ['styling', 'theme']),
+    ...mapState(useUserSettingsStore, ['timerStyle', 'fullScreenStyle']),
     ...mapState(useClockStore, ['clockMode', 'date', 'bell']),
+    minimal() {
+      return this.fullScreenMode && this.timerStyle === 'card' && this.fullScreenStyle === 'minimal';
+    },
     colors() {
       const showColor = this.colored || !this.fullScreenMode;
       const styling = this.styling;
@@ -208,6 +299,14 @@ export default {
       // this is seperated from endTime since totalSecondsLeft needs to be recalculated every
       // second while endTime (which is computationally expensive) does not
       return this.endTime - dateToSeconds(this.date);
+    },
+    periodProgress() {
+      if (!this.bell.inSchool) {
+        return 0;
+      }
+      const start = periodToSeconds(this.bell.period.start);
+      const end = periodToSeconds(this.bell.period.end);
+      return (dateToSeconds(this.date) - start) / (end - start);
     },
     tomorrow() {
       // Date object for the next day, used for the arrow right
@@ -255,6 +354,9 @@ export default {
         }, 1000);
       }
     },
+    minimal() {
+      this.showControls();
+    },
     colored() {
       localStorage.fullScreenColored = this.colored;
     },
@@ -269,6 +371,7 @@ export default {
     });
   },
   beforeUnmount() {
+    clearTimeout(this.controlsTimeout);
     if (this.unsubscribeImageCache) {
       this.unsubscribeImageCache();
     }
@@ -282,6 +385,7 @@ export default {
       await globalImageResolver.loadAll(paths);
     },
     ...mapActions(useScheduleStore, ['setScheduleMode']),
+    ...mapActions(useUserSettingsStore, ['setFullScreenStyle']),
     formatDateUrl(date) {
       // e.g. "6-11-2018"
       return date
@@ -315,6 +419,15 @@ export default {
         // Otherwise, we just want to replace the URL so that pressing the back button once
         // returns the user to the current date
         $router[mode === 'current' ? 'push' : 'replace'](options);
+      }
+    },
+    showControls() {
+      clearTimeout(this.controlsTimeout);
+      this.controlsIdle = false;
+      if (this.minimal) {
+        this.controlsTimeout = setTimeout(() => {
+          this.controlsIdle = true;
+        }, 3000);
       }
     },
     toggleFullScreen() {
@@ -439,6 +552,54 @@ export default {
     .full-screen-mode
       right: 9px
 
+  .card-layout
+    position: relative
+
+    .controls
+      position: absolute
+      top: 10px
+      right: 12px
+      z-index: 1
+      display: flex
+      align-items: center
+      gap: 4px
+      transition: opacity .3s
+
+    &.idle
+      cursor: none
+      .controls:not(:has(:focus-visible, .dropdown.selected))
+        opacity: 0
+
+    .control
+      position: relative
+      padding: 10px 8px
+      border: none
+      border-radius: 200px
+      background: none
+      color: var(--header-accent)
+      font-size: 1.35em
+      cursor: pointer
+      +hover-darken-background
+      &:focus-visible
+        outline: 2px solid currentColor
+
+    .full-screen-toggle
+      +mobile
+        display: none
+
+    .card-area
+      position: relative
+      z-index: 0
+      min-height: 320px
+      box-sizing: border-box
+      padding: 24px 16px
+      display: flex
+      align-items: center
+      justify-content: center
+      +mobile
+        min-height: 300px
+        padding-top: 64px
+
   &.full-screen
     top: 0
     height: 100%
@@ -476,4 +637,18 @@ export default {
       .full-screen-mode
         position: fixed
         right: 25px
+
+    .card-layout
+      flex-grow: 1
+      display: flex
+
+      .card-area
+        flex-grow: 1
+
+      .controls
+        top: 20px
+        right: 20px
+
+      .control
+        font-size: 4vh
 </style>
