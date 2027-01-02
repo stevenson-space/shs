@@ -11,14 +11,19 @@ import { fallbackStyling } from '@/utils/themes.ts';
 import useScheduleStore from '@/stores/schedules';
 import useClockStore from '@/stores/clock';
 import useUserSettingsStore from '@/stores/user-settings';
+import { pageTitle } from '@/utils/countdown';
 
 export default {
   computed: {
     ...mapState(useThemeStore, ['styling', 'color']),
+    ...mapState(useClockStore, ['date', 'bell', 'clockMode']),
+    title() {
+      return pageTitle(this.bell, this.date);
+    },
   },
   methods: {
     ...mapActions(useScheduleStore, ['initializeSchedule']),
-    ...mapActions(useClockStore, ['pageLoaded']),
+    ...mapActions(useClockStore, ['pageLoaded', 'startClock']),
     ...mapActions(useThemeStore, ['initializeTheme']),
     ...mapActions(useUserSettingsStore, ['initializeGrade', 'initializeShowPWCSchedule']),
     applyThemeVars(styling) {
@@ -41,6 +46,12 @@ export default {
 
       document.body.style.background = s.background || fallback.background;
     },
+    refreshClock() {
+      // browsers throttle or pause timers in background tabs and during sleep, so catch up right away
+      if (document.visibilityState === 'visible' && this.clockMode === 'current') {
+        this.startClock();
+      }
+    },
   },
   watch: {
     styling: {
@@ -48,6 +59,12 @@ export default {
         this.applyThemeVars(newStyling);
       },
       deep: true,
+    },
+    title: {
+      handler(title) {
+        document.title = title;
+      },
+      immediate: true,
     },
     $route() {
       this.pageLoaded(this.$route);
@@ -63,6 +80,10 @@ export default {
     this.initializeShowPWCSchedule();
     this.pageLoaded(this.$route);
     this.applyThemeVars(this.styling);
+    document.addEventListener('visibilitychange', this.refreshClock);
+  },
+  beforeUnmount() {
+    document.removeEventListener('visibilitychange', this.refreshClock);
   },
 };
 </script>
