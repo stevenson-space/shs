@@ -19,7 +19,11 @@
           <div class="schedule">{{ scheduleType }}</div>
         </template>
 
-        <div v-else class="detail">{{ nextDay }}</div>
+        <template v-else>
+          <div class="detail">{{ nextDay }}</div>
+          <div v-if="range" class="day-range">{{ range }}</div>
+          <div class="schedule">{{ scheduleType }}</div>
+        </template>
       </template>
 
       <template v-else>
@@ -211,6 +215,10 @@ const periodTimes = computed(() => range.split(' – '));
     height: 2.1em
     max-width: none
     transform: translate(-50%, -50%)
+
+  .day-range
+    margin-top: .25em
+    font-variant-numeric: tabular-nums
 
   .schedule
     font-size: .95em

@@ -37,10 +37,20 @@ export const Default: Story = {
 }
 
 export const OutOfSchool: Story = {
-  args: { inSchool: false, countdown: '3 days', range: '', nextDay: 'School resumes Monday, March 2' },
+  args: { inSchool: false, countdown: '3 days', range: '', nextDay: 'School resumes Monday, March 2', scheduleType: 'No School' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await expect(canvas.getByText(/Monday/i)).toBeInTheDocument()
+    await expect(canvas.getByText('No School')).toBeInTheDocument()
+  },
+}
+
+export const BeforeSchool: Story = {
+  args: { inSchool: false, countdown: '1:30:00', range: '8:30 – 3:25', nextDay: 'School resumes today' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByText('8:30 – 3:25')).toBeInTheDocument()
+    await expect(canvas.getByText('Standard Schedule')).toBeInTheDocument()
   },
 }
 

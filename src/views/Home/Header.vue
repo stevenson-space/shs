@@ -122,7 +122,7 @@
           />
         </button>
         <button
-          v-show="clockMode === 'current'"
+          v-show="clockMode === 'current' || fullScreenMode"
           type="button"
           class="control full-screen-toggle"
           :aria-label="fullScreenMode ? 'Exit full screen' : 'Full screen'"
