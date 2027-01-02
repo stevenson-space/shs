@@ -27,13 +27,13 @@ export function intoCountdownString(secondsLeft: number): string {
   return `${h}${mm}${ss}`;
 }
 
-// Shorter countdown for the browser tab: '11h' for 10+ hours, '3:05' (h:mm) for 2 to 10 hours
+// Shorter countdown for the browser tab: '11h' for 10+ hours, '3:05' (h:mm) for 1 to 10 hours
 function intoTitleCountdownString(secondsLeft: number): string {
   const hours = Math.floor(secondsLeft / 60 / 60);
   if (hours >= 10) {
     return `${hours}h`;
   }
-  if (hours > 1) {
+  if (secondsLeft > 3600) {
     const minutes = Math.floor(secondsLeft / 60) % 60;
     return `${hours}:${minutes.toString().padStart(2, '0')}`;
   }

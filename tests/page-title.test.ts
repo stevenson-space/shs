@@ -24,7 +24,9 @@ describe('pageTitle', () => {
   });
 
   it('shows seconds when one hour is left and drops them above that', () => {
-    expect(titleAt('14:00:00')).toBe('1:25:00 - stevenson.space');
+    expect(titleAt('14:25:00')).toBe('1:00:00 - stevenson.space');
+    expect(titleAt('14:24:59')).toBe('1:00 - stevenson.space');
+    expect(titleAt('14:00:00')).toBe('1:25 - stevenson.space');
     expect(titleAt('12:20:00')).toBe('3:05 - stevenson.space');
   });
 
